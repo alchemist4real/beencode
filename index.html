@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEENCODE_ // MATRIX ENCODER</title>
+  
+  <meta name="description" content="Industrial QR Matrix Encoder.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.onerror = function(msg, url, line) { 
+      alert('Error: ' + msg + '\nLine: ' + line); 
+    };
+  </script>
+</head>
+<body class="dark-theme">
+
+  <!-- INDUSTRIAL BACKGROUND -->
+  <div class="crt-overlay"></div>
+  <div class="noise-overlay"></div>
+
+  <div class="deck-container">
+    
+    <!-- HEADER -->
+    <header class="deck-header">
+      <div class="brand">
+        <h1>BEENCODE_</h1>
+        <span class="label">MATRIX ENCODER_UNIT // V.1.0</span>
+      </div>
+      <div class="status-panel">
+        <span class="status-led blink"></span>
+        <span class="status-text">SYS_ONLINE</span>
+        <!-- Hidden theme toggle to satisfy app.js -->
+        <button id="theme-toggle" style="display:none;"><i class="ti ti-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="deck-main">
+      
+      <!-- LEFT PANEL: DATA INGESTION -->
+      <section class="panel panel-left">
+        <div class="panel-title">01 // DATA INGESTION</div>
+        
+        <div class="input-block">
+          <label class="block-label">PAYLOAD_BUFFER</label>
+          <textarea id="qr-text" class="terminal-input" rows="4">https://beencode.vercel.app</textarea>
+          <div class="telemetry">
+            <span class="label">BUFFER_SIZE:</span>
+            <span id="char-counter" class="readout">0 chars</span>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="panel-title">02 // SUBSTRATE_CONFIG</div>
+        <!-- Color Mode hidden, we force solid via JS or just hide the gradient tabs -->
+        <div class="color-mode-selector hidden">
+          <button class="btn-tab active" data-color-mode="solid">Solid</button>
+          <button class="btn-tab" data-color-mode="gradient">Gradient</button>
+        </div>
+
+        <div id="solid-color-settings" class="config-grid">
+          <div class="config-item">
+            <label class="block-label">INK_MATRIX [HEX]</label>
+            <div class="color-picker-wrap">
+              <input type="color" id="color-foreground" value="#E8622A">
+              <input type="text" id="color-foreground-hex" value="#E8622A" class="hex-readout" maxlength="7">
+            </div>
+          </div>
+          <div class="config-item">
+            <label class="block-label">BASE_PLATE [HEX]</label>
+            <div class="color-picker-wrap">
+              <input type="color" id="color-background" value="#0C0E08">
+              <input type="text" id="color-background-hex" value="#0C0E08" class="hex-readout" maxlength="7">
+            </div>
+          </div>
+        </div>
+        
+        <div class="toggle-wrap mt-2">
+           <label class="hardware-toggle">
+             <input type="checkbox" id="bg-transparent">
+             <span class="toggle-slider"></span>
+           </label>
+           <span class="block-label">TRANSPARENT_PLATE</span>
+        </div>
+
+        <!-- Hidden Gradients to satisfy app.js -->
+        <div id="gradient-color-settings" class="hidden">
+           <input type="color" id="color-grad-start"><input type="text" id="color-grad-start-hex">
+           <input type="color" id="color-grad-end"><input type="text" id="color-grad-end-hex">
+           <input type="range" id="gradient-angle"><span id="gradient-angle-val"></span>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="panel-title">03 // CORE_MODULES</div>
+        
+        <div class="config-group">
+          <span class="block-label">MATRIX_SHAPE</span>
+          <div class="hardware-selector" id="body-shape-selector">
+            <button class="hw-btn shape-option active" data-shape="square">SQ</button>
+            <button class="hw-btn shape-option" data-shape="dot">DOT</button>
+            <button class="hw-btn shape-option" data-shape="rounded">RND</button>
+            <button class="hw-btn shape-option" data-shape="classy">CLS</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <span class="block-label">OUTER_FINDER_RING</span>
+          <div class="hardware-selector" id="finder-shape-selector">
+            <button class="hw-btn shape-option active" data-shape="square">SQ</button>
+            <button class="hw-btn shape-option" data-shape="rounded">RND</button>
+            <button class="hw-btn shape-option" data-shape="circle">CIR</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <span class="block-label">INNER_FINDER_CORE</span>
+          <div class="hardware-selector" id="finder-inner-selector">
+            <button class="hw-btn shape-option active" data-shape="square">SQ</button>
+            <button class="hw-btn shape-option" data-shape="rounded">RND</button>
+            <button class="hw-btn shape-option" data-shape="circle">CIR</button>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="panel-title">04 // CALIBRATION</div>
+        <div class="slider-group">
+          <label class="block-label flex justify-between"><span>QUIET_ZONE (MARGIN)</span> <span id="qr-margin-val" class="readout">20px</span></label>
+          <input type="range" id="qr-margin" min="0" max="50" step="5" value="20" class="hw-slider">
+        </div>
+        
+        <div class="slider-group mt-3">
+          <label class="block-label flex justify-between"><span>OUTPUT_RES (PX)</span> <span id="qr-resolution-val" class="readout">1000 x 1000 px</span></label>
+          <input type="range" id="qr-resolution" min="400" max="2000" step="100" value="1000" class="hw-slider">
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="panel-title">05 // FRAME_CONFIG</div>
+        <div class="toggle-wrap mt-2">
+           <label class="hardware-toggle">
+             <input type="checkbox" id="frame-enabled" checked>
+             <span class="toggle-slider"></span>
+           </label>
+           <span class="block-label">CINEMATIC_FRAME</span>
+        </div>
+        <div class="input-block mt-3" id="frame-label-group">
+          <label class="block-label">FRAME_LABEL</label>
+          <input type="text" id="frame-label" class="terminal-input" value="MATRIX_VIEWPORT" style="height: 36px; padding: 0 10px;">
+        </div>
+
+        <div class="config-group mt-3">
+          <span class="block-label">ERROR_CORRECTION_LAYER</span>
+          <div class="hardware-selector ecc-selector">
+            <button class="hw-btn ecc-option" data-ecc="L">L(7%)</button>
+            <button class="hw-btn ecc-option" data-ecc="M">M(15%)</button>
+            <button class="hw-btn ecc-option" data-ecc="Q">Q(25%)</button>
+            <button class="hw-btn ecc-option active" data-ecc="H">H(30%)</button>
+          </div>
+        </div>
+
+        <!-- Hidden Logo UI to satisfy app.js -->
+        <div class="hidden" id="logo-dropzone"><input type="file" id="logo-input"></div>
+        <div class="hidden" id="logo-controls">
+          <img id="logo-preview"><button id="remove-logo-btn"></button>
+          <input type="range" id="logo-size"><span id="logo-size-val"></span>
+          <input type="checkbox" id="logo-bg-clear">
+        </div>
+        
+        <div class="action-grid mt-4">
+          <button id="generate-btn" class="hw-action-btn primary" style="grid-column: span 2; background: var(--accent-primary); color: white;">
+            <i data-lucide="cpu" class="icon"></i> COMPILE_MATRIX
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: TELEMETRY & OUTPUT -->
+      <section class="panel panel-right">
+        
+        <div class="viewport-container" style="padding: 0; background: #0A0B0E; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.9);">
+          <canvas id="qr-canvas" width="1080" height="1280" style="width: 100%; height: auto; object-fit: contain;"></canvas>
+        </div>
+
+        <div class="action-grid mt-4">
+          <button id="download-png" class="hw-action-btn primary">
+            <i data-lucide="download" class="icon"></i> EXTRACT_PNG
+          </button>
+          <button id="download-svg" class="hw-action-btn">
+            <i data-lucide="vector" class="icon"></i> EXTRACT_SVG
+          </button>
+        </div>
+
+        <div class="utility-grid mt-2">
+          <button id="copy-clipboard" class="hw-util-btn">COPY_MEM</button>
+          <button id="print-qr" class="hw-util-btn">LPT_PRINT</button>
+          <button id="share-qr" class="hw-util-btn">NET_SHARE</button>
+        </div>
+
+      </section>
+
+    </main>
+    
+    <!-- Hidden History to satisfy app.js -->
+    <div class="hidden">
+      <button id="clear-history"></button>
+      <div id="history-container"></div>
+      <!-- Dummy presets -->
+      <button class="preset-btn"></button>
+    </div>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
